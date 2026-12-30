@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>EBONI favicon (dev-04, adaptif terang/gelap)</title>
+  <style>@media (prefers-color-scheme: dark){.bg{fill:#0E1512}.pin{stroke:#E6EDE9}.acc{stroke:#3DB37A}.body{stroke:#E6EDE9;stroke-width:1.6px}.leaf{fill:#3DB37A}}</style>
+  <rect class="bg" width="64" height="64" rx="10" fill="#FFFFFF"/>
+  <g class="pin" stroke="#000000" stroke-width="3.2" stroke-linecap="round">
+    <path d="M22 12V5M42 12V5M22 52V59M42 52V59M12 22H5M12 42H5M52 22H59M52 42H59"/>
+  </g>
+  <g class="acc" stroke="#05472A" stroke-width="3.6" stroke-linecap="round"><path d="M32 12V5M32 52V59M12 32H5M52 32H59"/></g>
+  <rect class="body" x="12" y="12" width="40" height="40" rx="7" fill="#000000"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 47V20"/><path d="M32 36L24 28V24"/><path d="M32 36L40 28V24"/><path d="M25 46H39"/>
+  </g>
+  <g class="leaf" fill="#05472A" stroke="#FFFFFF" stroke-width="1.6"><circle cx="32" cy="18" r="4.6"/><circle cx="24" cy="22" r="4"/><circle cx="40" cy="22" r="4"/></g>
+</svg>

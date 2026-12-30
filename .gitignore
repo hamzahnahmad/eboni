@@ -1,0 +1,11 @@
+# Data lapangan & pustaka pribadi jangan ikut ter-commit
+*.xlsx
+*.docx
+!template/*.docx
+private/
+pustaka_pribadi*/
+species_reference_library*
+node_modules/
+.DS_Store
+Thumbs.db
+~$*

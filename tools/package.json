@@ -1,0 +1,16 @@
+{
+  "name": "eboni-tools",
+  "private": true,
+  "version": "0.0.6",
+  "description": "Alat bantu membangun ulang template laporan dan kamus penanda EBONI",
+  "license": "MIT",
+  "scripts": {
+    "template": "node build_template.js .. ../template/EBONI_template_laporan_vegetasi.docx template/EBONI_template_laporan_vegetasi.docx",
+    "sync": "node sync_template.js ../template/EBONI_template_laporan_vegetasi.docx .. template/EBONI_template_laporan_vegetasi.docx",
+    "kamus": "node build_kamus.js .. ../data/contoh_dummy_plot_persegi.csv ../template/KAMUS_PLACEHOLDER.md"
+  },
+  "devDependencies": {
+    "docx": "9.19.0",
+    "jszip": "3.10.1"
+  }
+}

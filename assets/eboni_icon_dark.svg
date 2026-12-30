@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>EBONI — ikon (dev-04, mode gelap) · versi gelap</title>
+  <!-- Palet: #000000 (hitam eboni) · #3DB37A (evergreen) · #FFFFFF (putih) -->
+  <rect width="512" height="512" fill="#0E1512"/>
+  <!-- Kaki chip (pin sirkuit) -->
+  <g stroke="#E6EDE9" stroke-width="14" stroke-linecap="round">
+    <path d="M166 96V58M211 96V58M301 96V58M346 96V58"/>
+    <path d="M166 416V454M211 416V454M301 416V454M346 416V454"/>
+    <path d="M96 166H58M96 211H58M96 301H58M96 346H58"/>
+    <path d="M416 166H454M416 211H454M416 301H454M416 346H454"/>
+  </g>
+  <g fill="#E6EDE9">
+    <circle cx="166" cy="50" r="11"/><circle cx="211" cy="50" r="11"/><circle cx="301" cy="50" r="11"/><circle cx="346" cy="50" r="11"/>
+    <circle cx="166" cy="462" r="11"/><circle cx="211" cy="462" r="11"/><circle cx="301" cy="462" r="11"/><circle cx="346" cy="462" r="11"/>
+    <circle cx="50" cy="166" r="11"/><circle cx="50" cy="211" r="11"/><circle cx="50" cy="301" r="11"/><circle cx="50" cy="346" r="11"/>
+    <circle cx="462" cy="166" r="11"/><circle cx="462" cy="211" r="11"/><circle cx="462" cy="301" r="11"/><circle cx="462" cy="346" r="11"/>
+  </g>
+  <!-- Pin evergreen: 3 keluaran (atas, kiri, kanan) + 1 masukan/akar (bawah) -->
+  <g stroke="#3DB37A" stroke-width="14" stroke-linecap="round"><path d="M256 96V58M96 256H58M416 256H454M256 416V454"/></g>
+  <g fill="#3DB37A"><circle cx="256" cy="50" r="14"/><circle cx="50" cy="256" r="14"/><circle cx="462" cy="256" r="14"/><circle cx="256" cy="462" r="14"/></g>
+  <!-- Badan chip = teras kayu eboni yang hitam -->
+  <rect x="96" y="96" width="320" height="320" rx="44" fill="#000000" stroke="#E6EDE9" stroke-width="8"/>
+  <!-- Pohon sirkuit: batang, cabang (jalur PCB 45°), akar & garis tanah -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 416V150"/>
+    <path d="M256 292L206 242V188"/>
+    <path d="M256 292L306 242V188"/>
+    <path d="M256 336L170 250"/>
+    <path d="M256 336L342 250"/>
+    <path d="M206 214L176 184"/>
+    <path d="M306 214L336 184"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"><path d="M200 380H312M256 392L226 416M256 392L286 416"/></g>
+  <!-- Via / node data = daun (evergreen bercincin putih) -->
+  <g fill="#3DB37A" stroke="#FFFFFF" stroke-width="7">
+    <circle cx="256" cy="140" r="21"/>
+    <circle cx="206" cy="180" r="18"/>
+    <circle cx="306" cy="180" r="18"/>
+    <circle cx="166" cy="246" r="18"/>
+    <circle cx="346" cy="246" r="18"/>
+    <circle cx="172" cy="180" r="13"/>
+    <circle cx="340" cy="180" r="13"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="256" cy="140" r="6"/><circle cx="206" cy="180" r="5"/><circle cx="306" cy="180" r="5"/>
+    <circle cx="166" cy="246" r="5"/><circle cx="346" cy="246" r="5"/>
+  </g>
+</svg>
