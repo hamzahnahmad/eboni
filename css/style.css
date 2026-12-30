@@ -292,3 +292,42 @@ table.rep tr.tot td { background: var(--brand-soft); }
 .tp-up { display: block; font-size: 12.5px; margin: 8px 0; color: var(--muted); }
 .tp-up input { display: block; margin-top: 3px; font-size: 12px; max-width: 100%; }
 .dlg .ok-text { color: var(--ok); font-size: 13px; }
+
+/* ---------- dev-06: tur onboarding (js/onboarding.js) ---------- */
+.ob-dim { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,.55); pointer-events: none; }
+.ob-spot { position: fixed; z-index: 1000; border-radius: 10px; pointer-events: none; box-shadow: 0 0 0 3px var(--brand-glow), 0 0 18px 4px rgba(143,211,174,.45); transition: top .25s ease, left .25s ease, width .25s ease, height .25s ease; }
+.ob-spot.ob-full { display: none; }
+.ob-card { position: fixed; z-index: 1001; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 40px rgba(0,0,0,.28); padding: 16px 18px 14px; font-size: 14px; line-height: 1.5; }
+.ob-card.ob-sheet { left: 12px !important; right: 12px; bottom: 12px; top: auto !important; width: auto; max-height: 62vh; }
+.ob-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ob-count { font-size: 12px; font-weight: 600; color: var(--brand-d); letter-spacing: .02em; text-transform: uppercase; flex: 1; }
+.ob-lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.ob-lang button { border: 0; background: transparent; color: var(--muted); font: 600 12px/1 var(--font); padding: 5px 10px; cursor: pointer; }
+.ob-lang button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.ob-x { border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.ob-x:hover, .ob-lang button:hover { color: var(--ink); }
+.ob-lang button[aria-pressed="true"]:hover { color: var(--on-accent); }
+.ob-card h3 { margin: 2px 0 8px; font-size: 17px; }
+.ob-body p { margin: 0 0 8px; }
+.ob-body ol, .ob-body ul { margin: 0 0 8px; padding-left: 20px; }
+.ob-body li { margin-bottom: 3px; }
+.ob-body code { font-size: 12px; background: var(--surface-3); padding: 0 4px; border-radius: 4px; }
+.ob-note { color: var(--muted); font-size: 13px; }
+.ob-wait { color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.ob-try { margin: 2px 0 10px; }
+.ob-foot { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+.ob-dots { display: flex; gap: 5px; flex: 1; }
+.ob-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.ob-dot.past { background: var(--brand-line); }
+.ob-dot.on { background: var(--brand-d); width: 18px; border-radius: 4px; }
+.ob-card :focus-visible { outline: 2px solid var(--brand-d); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ob-spot { transition: none; } }
+@media print { .ob-dim, .ob-spot, .ob-card, #btnTour { display: none !important; } }
+/* dev-06: bilah atas membungkus di layar sempit (sebelumnya melebar ±790 px dan membuat halaman bergeser ke samping) */
+@media (max-width: 700px) {
+  .topbar { flex-wrap: wrap; gap: 8px; padding: 8px 14px; }
+  .topbar .spacer { display: none; }
+  .topbar .brand { flex: 1 1 auto; min-width: 0; }
+  .topbar .file-status { order: 10; flex-basis: 100%; }
+  .topbar #btnReport, .topbar #btnDocx, .topbar #btnXlsx { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; font-size: 13px; }
+}

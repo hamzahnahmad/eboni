@@ -17,6 +17,7 @@ Aplikasi web **sumber terbuka** untuk analisis vegetasi hutan dari satu file CSV
 - **Laporan dari template Word**: cover, ringkasan eksekutif, daftar isi/tabel/gambar/grafik/peta, temuan spesies & status konservasi, INP, Shannon-Wiener, Pielou, dan referensi. Template bisa diubah sendiri di Word.
 - **Lampiran DOCX** dan **salin tabel ke Word** satu klik.
 - Mode **terang/gelap**.
+- **Panduan interaktif** (tombol **?** di samping tombol tema) dalam Bahasa Indonesia dan Inggris; muncul otomatis pada kunjungan pertama.
 
 ## Cara pakai
 
@@ -79,6 +80,7 @@ EBONI (live: https://hamzahnahmad.github.io/eboni/) is an open-source, fully cli
 - It computes the Importance Value Index (IVI/INP) for seedlings, saplings, poles and trees with nested-plot correction (circular, square or area-based plots; editable DBH thresholds).
 - It also computes Shannon-Wiener, Pielou, Margalef, Sørensen and Morisita-Horn indices, and stand structure.
 - It exports a traceable formula-based XLSX and fills a user-editable Word report template (`{{placeholders}}`).
+- An interactive guide (the **?** button) is available in Indonesian and English.
 - No data leaves the browser.
 - No IUCN data is bundled: users supply conservation statuses via CSV columns or their own reference list.
 
