@@ -17,7 +17,8 @@ Aplikasi web **sumber terbuka** untuk analisis vegetasi hutan dari satu file CSV
 - **Laporan dari template Word**: cover, ringkasan eksekutif, daftar isi/tabel/gambar/grafik/peta, temuan spesies & status konservasi, INP, Shannon-Wiener, Pielou, dan referensi. Template bisa diubah sendiri di Word.
 - **Lampiran DOCX** dan **salin tabel ke Word** satu klik.
 - Mode **terang/gelap**.
-- **Panduan interaktif** (tombol **?** di samping tombol tema) dalam Bahasa Indonesia dan Inggris; muncul otomatis pada kunjungan pertama.
+- **Dua bahasa (Indonesia / English)** untuk seluruh aplikasi: tombol **ID | EN** di bilah atas. XLSX mengikuti bahasa aplikasi; bahasa laporan Word dan lampiran DOCX dipilih di dialognya (template laporan Inggris disertakan).
+- **Panduan interaktif** (tombol **?** di samping tombol tema); muncul otomatis pada kunjungan pertama.
 
 ## Cara pakai
 

@@ -301,12 +301,8 @@ table.rep tr.tot td { background: var(--brand-soft); }
 .ob-card.ob-sheet { left: 12px !important; right: 12px; bottom: 12px; top: auto !important; width: auto; max-height: 62vh; }
 .ob-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .ob-count { font-size: 12px; font-weight: 600; color: var(--brand-d); letter-spacing: .02em; text-transform: uppercase; flex: 1; }
-.ob-lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-.ob-lang button { border: 0; background: transparent; color: var(--muted); font: 600 12px/1 var(--font); padding: 5px 10px; cursor: pointer; }
-.ob-lang button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .ob-x { border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; padding: 0 2px; }
-.ob-x:hover, .ob-lang button:hover { color: var(--ink); }
-.ob-lang button[aria-pressed="true"]:hover { color: var(--on-accent); }
+.ob-x:hover { color: var(--ink); }
 .ob-card h3 { margin: 2px 0 8px; font-size: 17px; }
 .ob-body p { margin: 0 0 8px; }
 .ob-body ol, .ob-body ul { margin: 0 0 8px; padding-left: 20px; }
@@ -331,3 +327,16 @@ table.rep tr.tot td { background: var(--brand-soft); }
   .topbar .file-status { order: 10; flex-basis: 100%; }
   .topbar #btnReport, .topbar #btnDocx, .topbar #btnXlsx { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; font-size: 13px; }
 }
+
+/* ---------- dev-07: bahasa global (Indonesia / English) ---------- */
+.lang-seg { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.lang-seg button { border: 0; background: transparent; color: var(--muted); font: 600 12px/1 var(--font); letter-spacing: .5px; padding: 0 10px; min-height: 34px; min-width: 36px; cursor: pointer; transition: background .15s, color .15s; }
+.lang-seg button + button { border-left: 1px solid var(--line); }
+.lang-seg button:hover { background: var(--brand-soft); color: var(--ink); }
+.lang-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); cursor: default; }
+.lang-seg button:focus-visible { outline: 2px solid var(--brand-d); outline-offset: -2px; }
+.param-grid label > span.tx { color: inherit; font-weight: inherit; }
+html[lang="en"] .narr::before { content: "Automatic narrative"; }
+/* dev-07: tabel temuan tidak lagi melebar melewati layar sempit (kolom min. 420 px dibatasi lebar wadah) */
+.rep-grid { grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); }
+@media print { .lang-seg { display: none !important; } }

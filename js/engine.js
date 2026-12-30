@@ -1,16 +1,19 @@
 /*!
  * EBONI — Every Branch Of Nature, Indexed
- * engine.js : mesin perhitungan analisis vegetasi (v0.0 dev-06)
+ * engine.js : mesin perhitungan analisis vegetasi (v0.0 dev-07)
  *
  * Semua aturan di file ini DICERMINKAN 1:1 oleh rumus Excel di export.js,
  * sehingga angka di dashboard = angka hasil rekalkulasi di file XLSX.
  * Berjalan di browser (window.EBONI_ENGINE) maupun Node (module.exports).
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.EBONI_ENGINE = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./i18n.js'));
+  else root.EBONI_ENGINE = factory(root.EBONI_I18N);
+})(typeof self !== 'undefined' ? self : this, function (I18N) {
   'use strict';
+  // dev-07: bahasa global. lang opsional ('id' | 'en'); bila kosong memakai bahasa antarmuka saat ini (I18N.lang).
+  function LG(lang) { return (lang || (I18N && I18N.lang)) === 'en' ? 'en' : 'id'; }
+  function T(lang, id, en) { return LG(lang) === 'en' ? en : id; }
 
   var LEVELS = ['Semai', 'Pancang', 'Tiang', 'Pohon'];
   var LEVEL_USES_DR = { Semai: false, Pancang: false, Tiang: true, Pohon: true };
@@ -22,6 +25,18 @@
     square: { label: 'Persegi', name: 'persegi bersarang', sym: 's', unit: 'm', sizeLabel: 'Sisi s', formula: 's × s' },
     area: { label: 'Luas (m²)', name: 'bersarang dengan luas ditentukan', sym: 'A', unit: 'm²', sizeLabel: 'Luas A', formula: 'A' }
   };
+  // dev-07: padanan Inggris untuk teks PLOT_SHAPES (label, name, sizeLabel). Pakai plotShape(shape, lang).
+  var PLOT_SHAPES_EN = {
+    circle: { label: 'Circle', name: 'nested circular', sizeLabel: 'Radius r' },
+    square: { label: 'Square', name: 'nested square', sizeLabel: 'Side s' },
+    area: { label: 'Area (m²)', name: 'nested with specified area', sizeLabel: 'Area A' }
+  };
+  function plotShape(shape, lang) {
+    var b = PLOT_SHAPES[shape]; if (!b) return b;
+    var o = {}; Object.keys(b).forEach(function (k) { o[k] = b[k]; });
+    if (LG(lang) === 'en') { var e = PLOT_SHAPES_EN[shape]; Object.keys(e).forEach(function (k) { o[k] = e[k]; }); }
+    return o;
+  }
   var PLOT_PRESETS = {
     circle: { Semai: 1.13, Pancang: 2.82, Tiang: 5.64, Pohon: 11.29 },
     square: { Semai: 2, Pancang: 5, Tiang: 10, Pohon: 20 },
@@ -72,6 +87,8 @@
     { name: 'Lahan Terbuka', code: 'LT', forest: false }
   ];
   var STRATUM_ALIAS_HELP = 'Mis. "Hutan Rawa Sekunder" → Hutan Rawa, "HLKS" → Hutan Lahan Kering, "Belukar Rawa" → Semak/Belukar Rawa, "Karet Campuran" → Perkebunan Campuran.';
+  var STRATUM_ALIAS_HELP_EN = 'E.g. "Hutan Rawa Sekunder" → Swamp Forest (Hutan Rawa), "HLKS" → Dryland Forest (Hutan Lahan Kering), "Belukar Rawa" → Swamp Shrubland (Semak/Belukar Rawa), "Karet Campuran" → Mixed Plantation (Perkebunan Campuran).';
+  function stratumAliasHelp(lang) { return T(lang, STRATUM_ALIAS_HELP, STRATUM_ALIAS_HELP_EN); }
   // Mengembalikan { name, how: 'baku' | 'alias' | 'tidak_baku' | 'kosong' }
   function normStratum(v) {
     var raw = String(v == null ? '' : v).trim();
@@ -255,28 +272,33 @@
     return P.plotShape === 'square' ? v * v : (P.plotShape === 'area' ? v : Math.PI * v * v);
   }
   // Teks ukuran plot, mis. "r = 1,13 m (4,0 m²)", "10 × 10 m (100 m²)", "400 m²"
-  function plotDesc(P, L, dec) {
-    var v = P.plotSize[L], a = fmt(plotArea(P, L), dec == null ? 1 : dec);
-    if (P.plotShape === 'square') return fmt(v, v % 1 ? 2 : 0) + ' × ' + fmt(v, v % 1 ? 2 : 0) + ' m (' + a + ' m²)';
+  function plotDesc(P, L, dec, lang) {
+    var v = P.plotSize[L], a = fmt(plotArea(P, L), dec == null ? 1 : dec, lang);
+    if (P.plotShape === 'square') return fmt(v, v % 1 ? 2 : 0, lang) + ' × ' + fmt(v, v % 1 ? 2 : 0, lang) + ' m (' + a + ' m²)';
     if (P.plotShape === 'area') return a + ' m²';
-    return 'r = ' + fmt(v, 2) + ' m (' + a + ' m²)';
+    return 'r = ' + fmt(v, 2, lang) + ' m (' + a + ' m²)';
   }
   // Pemeriksaan parameter sebelum dihitung: error = tidak bisa dihitung, warning = dihitung tetapi perlu dicek.
-  function checkParams(p) {
-    var P = mergeParams(p), out = [], raw = p || {};
+  function checkParams(p, lang) {
+    var P = mergeParams(p), out = [], raw = p || {}, en = LG(lang) === 'en';
     var size = raw.plotSize || {};
-    LEVELS.forEach(function (L) { if (size[L] != null && !(isFinite(size[L]) && size[L] > 0)) out.push({ level: 'error', msg: 'Ukuran plot ' + L + ' harus angka lebih dari 0.' }); });
-    ['pancangMinDbh', 'tiangMinDbh', 'pohonMinDbh', 'semaiMaxHeight'].forEach(function (k) { if (raw[k] != null && !(isFinite(raw[k]) && raw[k] > 0)) out.push({ level: 'error', msg: 'Ambang ' + k + ' harus angka lebih dari 0.' }); });
-    if (!(P.pancangMinDbh < P.tiangMinDbh && P.tiangMinDbh < P.pohonMinDbh)) out.push({ level: 'error', msg: 'Ambang DBH harus berurutan naik (batas pancang < batas tiang < batas pohon). Sekarang: pancang ' + fmt(P.pancangMinDbh, 1) + ' cm, tiang ' + fmt(P.tiangMinDbh, 1) + ' cm, pohon ' + fmt(P.pohonMinDbh, 1) + ' cm.' });
-    for (var i = 1; i < LEVELS.length; i++) if (plotArea(P, LEVELS[i]) < plotArea(P, LEVELS[i - 1])) out.push({ level: 'warning', msg: 'Plot ' + LEVELS[i] + ' (' + fmt(plotArea(P, LEVELS[i]), 1) + ' m²) lebih kecil dari plot ' + LEVELS[i - 1] + ' (' + fmt(plotArea(P, LEVELS[i - 1]), 1) + ' m²). Pada plot bersarang, plot tingkat yang lebih besar biasanya lebih luas.' });
+    var lv = function (L) { return en ? I18N.term(L, 'en') : L; };
+    LEVELS.forEach(function (L) { if (size[L] != null && !(isFinite(size[L]) && size[L] > 0)) out.push({ level: 'error', msg: en ? lv(L) + ' plot size must be a number greater than 0.' : 'Ukuran plot ' + L + ' harus angka lebih dari 0.' }); });
+    ['pancangMinDbh', 'tiangMinDbh', 'pohonMinDbh', 'semaiMaxHeight'].forEach(function (k) { if (raw[k] != null && !(isFinite(raw[k]) && raw[k] > 0)) out.push({ level: 'error', msg: en ? 'Threshold ' + k + ' must be a number greater than 0.' : 'Ambang ' + k + ' harus angka lebih dari 0.' }); });
+    if (!(P.pancangMinDbh < P.tiangMinDbh && P.tiangMinDbh < P.pohonMinDbh)) out.push({ level: 'error', msg: en
+      ? 'DBH thresholds must be in ascending order (sapling limit < pole limit < tree limit). Current values: sapling ' + fmt(P.pancangMinDbh, 1, lang) + ' cm, pole ' + fmt(P.tiangMinDbh, 1, lang) + ' cm, tree ' + fmt(P.pohonMinDbh, 1, lang) + ' cm.'
+      : 'Ambang DBH harus berurutan naik (batas pancang < batas tiang < batas pohon). Sekarang: pancang ' + fmt(P.pancangMinDbh, 1, lang) + ' cm, tiang ' + fmt(P.tiangMinDbh, 1, lang) + ' cm, pohon ' + fmt(P.pohonMinDbh, 1, lang) + ' cm.' });
+    for (var i = 1; i < LEVELS.length; i++) if (plotArea(P, LEVELS[i]) < plotArea(P, LEVELS[i - 1])) out.push({ level: 'warning', msg: en
+      ? 'The ' + lv(LEVELS[i]).toLowerCase() + ' plot (' + fmt(plotArea(P, LEVELS[i]), 1, lang) + ' m²) is smaller than the ' + lv(LEVELS[i - 1]).toLowerCase() + ' plot (' + fmt(plotArea(P, LEVELS[i - 1]), 1, lang) + ' m²). In a nested plot design, plots for larger growth levels are usually larger.'
+      : 'Plot ' + LEVELS[i] + ' (' + fmt(plotArea(P, LEVELS[i]), 1, lang) + ' m²) lebih kecil dari plot ' + LEVELS[i - 1] + ' (' + fmt(plotArea(P, LEVELS[i - 1]), 1, lang) + ' m²). Pada plot bersarang, plot tingkat yang lebih besar biasanya lebih luas.' });
     return out;
   }
   // Kriteria tingkat sebagai teks (dipakai dashboard, DOCX, XLSX)
-  function levelCriteria(P, L, short) {
-    var d = function (x) { return fmt(x, x % 1 ? 1 : 0); }, h = fmt(P.semaiMaxHeight, 1);
+  function levelCriteria(P, L, short, lang) {
+    var d = function (x) { return fmt(x, x % 1 ? 1 : 0, lang); }, h = fmt(P.semaiMaxHeight, 1, lang);
     var c = {
-      Semai: '0 < DBH < ' + d(P.pancangMinDbh) + ' cm' + (short ? '' : ' (atau DBH kosong & tinggi < ' + h + ' m)'),
-      Pancang: d(P.pancangMinDbh) + ' ≤ DBH < ' + d(P.tiangMinDbh) + ' cm' + (short ? '' : ' (atau DBH kosong & tinggi ≥ ' + h + ' m)'),
+      Semai: '0 < DBH < ' + d(P.pancangMinDbh) + ' cm' + (short ? '' : T(lang, ' (atau DBH kosong & tinggi < ', ' (or blank DBH & height < ') + h + ' m)'),
+      Pancang: d(P.pancangMinDbh) + ' ≤ DBH < ' + d(P.tiangMinDbh) + ' cm' + (short ? '' : T(lang, ' (atau DBH kosong & tinggi ≥ ', ' (or blank DBH & height ≥ ') + h + ' m)'),
       Tiang: d(P.tiangMinDbh) + ' ≤ DBH < ' + d(P.pohonMinDbh) + ' cm',
       Pohon: 'DBH ≥ ' + d(P.pohonMinDbh) + ' cm'
     };
@@ -294,8 +316,10 @@
   }
 
   // ---------- Persiapan data ----------
-  function prepare(parsed, params) {
-    var P = mergeParams(params);
+  function prepare(parsed, params, lang) {
+    var P = mergeParams(params), en = LG(lang) === 'en';
+    var tr = function (id, e) { return en ? e : id; }, fm = function (x, d) { return fmt(x, d, lang); };
+    var lv = function (L) { return en ? I18N.term(L, 'en') : L; };
     var hm = mapHeaders(parsed.header);
     if (hm.missing.length) return { ok: false, missing: hm.missing, headerMap: hm };
     var M = hm.map, hasLokasi = true;
@@ -307,7 +331,7 @@
     var canonLok = {}, canonPlot = {}, canonStr = {};
     var plotStratum = {}, aliasSeen = {}, unknownSeen = {}, mixedSeen = {};
     var lvlChecked = 0, lvlDiff = [];
-    function lineList(a) { return a.length > 6 ? a.slice(0, 6).join(', ') + ', … (' + a.length + ' baris)' : a.join(', '); }
+    function lineList(a) { return a.length > 6 ? a.slice(0, 6).join(', ') + ', … (' + a.length + tr(' baris)', ' rows)') : a.join(', '); }
     function canon(map, key, val) { var k = key.toLowerCase(); if (!(k in map)) map[k] = val; return map[k]; }
 
     parsed.rows.forEach(function (cells, idx) {
@@ -327,14 +351,14 @@
         dbhRaw: M.dbh_cm === undefined ? '' : String(cells[M.dbh_cm] == null ? '' : cells[M.dbh_cm]).trim(),
         heightRaw: M.height_m === undefined ? '' : String(cells[M.height_m] == null ? '' : cells[M.height_m]).trim()
       };
-      if (r.plot_id === '') { issue('error', 'PLOT_KOSONG', line, 'plot_id kosong. Baris tidak ikut dihitung.'); return; }
+      if (r.plot_id === '') { issue('error', 'PLOT_KOSONG', line, tr('plot_id kosong. Baris tidak ikut dihitung.', 'plot_id is blank. The row is excluded from the analysis.')); return; }
       r.lokasi = canon(canonLok, r.lokasi, r.lokasi);
       r.plot_id = canon(canonPlot, r.lokasi + '|' + r.plot_id, r.plot_id);
       // Stratum: dinormalkan ke daftar baku; satu plot = satu stratum (stratum baris pertama plot).
       var ns = normStratum(r.stratumInput), pk = r.lokasi + '|' + r.plot_id;
       if (ns.how === 'alias') (aliasSeen[r.stratumInput + ' → ' + ns.name] = aliasSeen[r.stratumInput + ' → ' + ns.name] || []).push(line);
       if (ns.how === 'tidak_baku') (unknownSeen[ns.name] = unknownSeen[ns.name] || []).push(line);
-      if (ns.how === 'kosong') issue('warning', 'STRATUM_KOSONG', line, 'Stratum kosong. Baris dicatat sebagai "(Tanpa Stratum)".');
+      if (ns.how === 'kosong') issue('warning', 'STRATUM_KOSONG', line, tr('Stratum kosong. Baris dicatat sebagai "(Tanpa Stratum)".', 'Stratum is blank. The row is recorded as "(No stratum)".'));
       ns.name = canon(canonStr, ns.name, ns.name);
       if (!(pk in plotStratum)) plotStratum[pk] = ns.name;
       else if (plotStratum[pk] !== ns.name) {
@@ -344,10 +368,10 @@
       r.stratumRow = ns.name;
       r.stratum = plotStratum[pk];
       r.dbh = parseNum(r.dbhRaw); r.height = parseNum(r.heightRaw);
-      if (r.dbhRaw !== '' && !isFinite(r.dbh)) issue('warning', 'DBH_TEKS', line, 'dbh_cm "' + r.dbhRaw + '" bukan angka, dianggap kosong.');
-      if (r.heightRaw !== '' && !isFinite(r.height)) issue('warning', 'H_TEKS', line, 'height_m "' + r.heightRaw + '" bukan angka, dianggap kosong.');
-      if (isFinite(r.dbh) && r.dbh < 0) { issue('warning', 'DBH_NEG', line, 'dbh_cm negatif (' + r.dbh + '), dianggap kosong.'); r.dbh = NaN; }
-      if (isFinite(r.height) && r.height < 0) { issue('warning', 'H_NEG', line, 'height_m negatif, dianggap kosong.'); r.height = NaN; }
+      if (r.dbhRaw !== '' && !isFinite(r.dbh)) issue('warning', 'DBH_TEKS', line, 'dbh_cm "' + r.dbhRaw + tr('" bukan angka, dianggap kosong.', '" is not a number; treated as blank.'));
+      if (r.heightRaw !== '' && !isFinite(r.height)) issue('warning', 'H_TEKS', line, 'height_m "' + r.heightRaw + tr('" bukan angka, dianggap kosong.', '" is not a number; treated as blank.'));
+      if (isFinite(r.dbh) && r.dbh < 0) { issue('warning', 'DBH_NEG', line, tr('dbh_cm negatif (', 'dbh_cm is negative (') + r.dbh + tr('), dianggap kosong.', '); treated as blank.')); r.dbh = NaN; }
+      if (isFinite(r.height) && r.height < 0) { issue('warning', 'H_NEG', line, tr('height_m negatif, dianggap kosong.', 'height_m is negative; treated as blank.')); r.height = NaN; }
       r.statusData = classifyStatus(r);
       r.include = r.statusData === 'Hidup';
       r.species = speciesClean(r);
@@ -359,28 +383,39 @@
       }
       r.lbds = (r.include && isFinite(r.dbh) && r.dbh > 0) ? Math.PI * Math.pow(r.dbh / 100, 2) / 4 : 0;
       r.plotKey = r.lokasi + '|' + r.plot_id;
-      if (r.include && isFinite(r.dbh) && r.dbh > P.dbhWarn) issue('warning', 'DBH_EKSTREM', line, 'DBH ' + fmt(r.dbh, 1) + ' cm (' + r.species + ', plot ' + r.plot_id + ') > ' + P.dbhWarn + ' cm. Pastikan bukan keliling (CBH).');
-      if (r.include && isFinite(r.height) && r.height > P.heightWarn) issue('warning', 'H_EKSTREM', line, 'Tinggi ' + r.height + ' m > ' + P.heightWarn + ' m (' + r.species + ').');
-      if (r.include && isNameBlank(r.nama_ilmiah)) issue('info', 'INDET', line, 'Nama ilmiah kosong. Dicatat sebagai "' + r.species + '".');
-      if (r.include && r.family === '' && !isNameBlank(r.nama_ilmiah)) issue('info', 'FAMILY_KOSONG', line, 'Family kosong untuk ' + r.species + '.');
+      if (r.include && isFinite(r.dbh) && r.dbh > P.dbhWarn) issue('warning', 'DBH_EKSTREM', line, 'DBH ' + fm(r.dbh, 1) + ' cm (' + r.species + ', plot ' + r.plot_id + ') > ' + P.dbhWarn + tr(' cm. Pastikan bukan keliling (CBH).', ' cm. Make sure this is not a circumference (CBH).'));
+      if (r.include && isFinite(r.height) && r.height > P.heightWarn) issue('warning', 'H_EKSTREM', line, tr('Tinggi ', 'Height ') + r.height + ' m > ' + P.heightWarn + ' m (' + r.species + ').');
+      if (r.include && isNameBlank(r.nama_ilmiah)) issue('info', 'INDET', line, tr('Nama ilmiah kosong. Dicatat sebagai "', 'Scientific name is blank. Recorded as "') + r.species + '".');
+      if (r.include && r.family === '' && !isNameBlank(r.nama_ilmiah)) issue('info', 'FAMILY_KOSONG', line, tr('Family kosong untuk ', 'Family is blank for ') + r.species + '.');
       records.push(r);
     });
 
     // Ringkasan isu stratum (satu isu per nilai, bukan per baris)
     Object.keys(aliasSeen).forEach(function (k) {
-      issue('info', 'STRATUM_ALIAS', aliasSeen[k][0], 'Stratum "' + k.replace(' → ', '" dibakukan menjadi "') + '" (' + aliasSeen[k].length + ' baris; baris ' + lineList(aliasSeen[k]) + ').');
+      issue('info', 'STRATUM_ALIAS', aliasSeen[k][0], en
+        ? 'Stratum "' + k.split(' → ')[0] + '" was standardised to "' + I18N.term(k.split(' → ')[1], 'en') + '" (' + aliasSeen[k].length + (aliasSeen[k].length === 1 ? ' row; row ' : ' rows; rows ') + lineList(aliasSeen[k]) + ').'
+        : 'Stratum "' + k.replace(' → ', '" dibakukan menjadi "') + '" (' + aliasSeen[k].length + ' baris; baris ' + lineList(aliasSeen[k]) + ').');
     });
     Object.keys(unknownSeen).forEach(function (k) {
-      issue('warning', 'STRATUM_TIDAK_BAKU', unknownSeen[k][0], 'Stratum "' + k + '" tidak ada di daftar baku (' + STRATA.map(function (s) { return s.name; }).join('; ') + '). Tetap dianalisis sebagai stratum tersendiri (' + unknownSeen[k].length + ' baris).');
+      issue('warning', 'STRATUM_TIDAK_BAKU', unknownSeen[k][0], en
+        ? 'Stratum "' + k + '" is not in the standard list (' + STRATA.map(function (s) { return I18N.term(s.name, 'en'); }).join('; ') + '). It is still analysed as a separate stratum (' + unknownSeen[k].length + (unknownSeen[k].length === 1 ? ' row).' : ' rows).')
+        : 'Stratum "' + k + '" tidak ada di daftar baku (' + STRATA.map(function (s) { return s.name; }).join('; ') + '). Tetap dianalisis sebagai stratum tersendiri (' + unknownSeen[k].length + ' baris).');
     });
     Object.keys(mixedSeen).forEach(function (pk) {
       var m = mixedSeen[pk], p = pk.split('|');
-      issue('warning', 'STRATUM_PLOT_CAMPUR', m.lines[0], 'Plot ' + p[1] + ' (' + p[0] + ') berisi >1 stratum (' + [m.first].concat(Object.keys(m.other)).join(', ') + '). Satu plot hanya boleh satu stratum; dipakai "' + m.first + '" (stratum baris pertama) untuk seluruh plot. Baris berbeda: ' + lineList(m.lines) + '.');
+      issue('warning', 'STRATUM_PLOT_CAMPUR', m.lines[0], en
+        ? 'Plot ' + p[1] + ' (' + I18N.term(p[0], 'en') + ') contains >1 stratum (' + [m.first].concat(Object.keys(m.other)).map(function (x) { return I18N.term(x, 'en'); }).join(', ') + '). Each plot may have only one stratum; "' + I18N.term(m.first, 'en') + '" (the stratum of its first row) is used for the whole plot. Differing rows: ' + lineList(m.lines) + '.'
+        : 'Plot ' + p[1] + ' (' + p[0] + ') berisi >1 stratum (' + [m.first].concat(Object.keys(m.other)).join(', ') + '). Satu plot hanya boleh satu stratum; dipakai "' + m.first + '" (stratum baris pertama) untuk seluruh plot. Baris berbeda: ' + lineList(m.lines) + '.');
     });
 
     // dev-04: bandingkan kolom tingkat di data (bila ada) dengan tingkat menurut ambang DBH
     if (lvlChecked) {
-      if (!lvlDiff.length) issue('info', 'TINGKAT_COCOK', null, 'Kolom tingkat di data ("' + parsed.header[M.tingkat] + '") cocok 100% dengan tingkat menurut ambang DBH EBONI (' + lvlChecked + ' baris individu hidup).');
+      if (!lvlDiff.length) issue('info', 'TINGKAT_COCOK', null, en
+        ? 'The growth-level column in the data ("' + parsed.header[M.tingkat] + '") matches the EBONI DBH-threshold levels 100% (' + lvlChecked + ' rows of live individuals).'
+        : 'Kolom tingkat di data ("' + parsed.header[M.tingkat] + '") cocok 100% dengan tingkat menurut ambang DBH EBONI (' + lvlChecked + ' baris individu hidup).');
+      else if (en) issue('warning', 'TINGKAT_BEDA', lvlDiff[0].line, lvlDiff.length + ' of ' + lvlChecked + ' rows have a different growth level in column "' + parsed.header[M.tingkat] + '" than the EBONI DBH thresholds. Examples: ' +
+        lvlDiff.slice(0, 4).map(function (d) { return 'row ' + d.line + ' states "' + d.data + '", EBONI: ' + lv(d.eboni) + ' (DBH ' + (isFinite(d.dbh) && d.dbh > 0 ? fm(d.dbh, 2) + ' cm' : 'blank, height ' + (isFinite(d.h) ? fm(d.h, 2) + ' m' : '–')) + ')'; }).join('; ') +
+        '. EBONI uses the DBH thresholds under Parameters; change the thresholds if the data column is correct.');
       else issue('warning', 'TINGKAT_BEDA', lvlDiff[0].line, lvlDiff.length + ' dari ' + lvlChecked + ' baris punya tingkat berbeda antara kolom "' + parsed.header[M.tingkat] + '" dan ambang DBH EBONI. Contoh: ' +
         lvlDiff.slice(0, 4).map(function (d) { return 'baris ' + d.line + ' tertulis "' + d.data + '", EBONI: ' + d.eboni + ' (DBH ' + (isFinite(d.dbh) && d.dbh > 0 ? fmt(d.dbh, 2) + ' cm' : 'kosong, tinggi ' + (isFinite(d.h) ? fmt(d.h, 2) + ' m' : '–')) + ')'; }).join('; ') +
         '. EBONI memakai ambang DBH di Parameter; ubah ambangnya bila kolom data yang benar.');
@@ -394,10 +429,10 @@
     });
     Object.keys(famBy).forEach(function (k) {
       var fs = Object.keys(famBy[k]);
-      if (fs.length > 1) issue('warning', 'FAMILY_BEDA', null, 'Spesies "' + k + '" tercatat di >1 family: ' + fs.join(', ') + '.');
+      if (fs.length > 1) issue('warning', 'FAMILY_BEDA', null, tr('Spesies "', 'Species "') + k + tr('" tercatat di >1 family: ', '" is recorded under >1 family: ') + fs.join(', ') + '.');
     });
 
-    return { ok: true, params: P, headerMap: hm, hasLokasi: hasLokasi, records: records, issues: issues, delimiter: parsed.delimiter };
+    return { ok: true, params: P, headerMap: hm, hasLokasi: hasLokasi, records: records, issues: issues, delimiter: parsed.delimiter, lang: LG(lang) };
   }
 
   // ---------- Statistik ----------
@@ -441,8 +476,9 @@
   var POOLING = { IS: 50, MH: 0.5, minPlots: 3 };
 
   // ---------- Analisis ----------
-  function analyze(prep, library) {
+  function analyze(prep, library, lang) {
     var P = prep.params, recs = prep.records;
+    lang = LG(lang || prep.lang);
     library = library || {};
     var lokasiList = uniq(recs.map(function (r) { return r.lokasi; })).sort(localeSort);
     var stratumList = uniq(recs.map(function (r) { return r.stratum; }))
@@ -591,27 +627,11 @@
       return { a: nameA, b: nameB, plotsA: A.nPlot, plotsB: B.nPlot, na: na, nb: nb, c: c, IS: IS, cat: IS == null ? '–' : catIS(IS),
         byLevel: byLevel, primaryLevel: prim, primaryMH: prim ? byLevel[prim].MH : null };
     }
-    function fmtPct(v) { return v == null ? '–' : fmt(v, 0) + '%'; }
     function decide(p, sameType) {
-      var mh = p.primaryMH, minPlots = Math.min(p.plotsA, p.plotsB);
+      var mh = p.primaryMH;
       var similar = p.IS != null && p.IS >= POOLING.IS && mh != null && mh >= POOLING.MH;
       p.similar = similar; p.sameType = sameType;
-      var ev = 'IS ' + fmtPct(p.IS) + (mh != null ? ', Morisita-Horn tingkat ' + p.primaryLevel + ' ' + fmt(mh, 2) : ', Morisita-Horn tidak dapat dihitung (tidak ada tingkat yang terisi di keduanya)');
-      if (!sameType) {
-        p.decision = { code: 'PISAH', label: 'Pisahkan', basis: 'Stratifikasi a priori',
-          reason: similar
-            ? 'Tipe ekosistem berbeda, jadi INP tetap dihitung terpisah walau komposisinya mirip (' + ev + '). Kemiripan setinggi ini biasanya karena jenis generalis yang hadir di kedua tipe atau sampel yang kecil.'
-            : 'Tipe ekosistem berbeda dan komposisinya juga berbeda (' + ev + '). Data mendukung perhitungan INP terpisah.' };
-      } else if (minPlots < POOLING.minPlots) {
-        p.decision = { code: 'KURANG', label: 'Data belum cukup', basis: 'Ukuran sampel',
-          reason: 'Salah satu kelompok hanya punya ' + minPlots + ' plot (< ' + POOLING.minPlots + '). Kemiripan belum bisa diandalkan, jadi hitung terpisah dulu (' + ev + ').' };
-      } else if (similar) {
-        p.decision = { code: 'GABUNG', label: 'Boleh digabung', basis: 'Uji kemiripan',
-          reason: 'Tipe ekosistem sama, kehadiran jenis mirip dan pola kelimpahannya serupa (' + ev + '). INP boleh dihitung sekali untuk gabungan kedua lokasi.' };
-      } else {
-        p.decision = { code: 'PISAH', label: 'Pisahkan', basis: 'Uji kemiripan',
-          reason: 'Tipe ekosistem sama, tetapi komposisinya berbeda (' + ev + '; ambang gabung IS ≥ ' + POOLING.IS + '% dan Morisita-Horn ≥ ' + fmt(POOLING.MH, 1) + '). Hitung INP per lokasi.' };
-      }
+      p.decision = decisionText(p, lang);
       return p;
     }
     function pairsOf(list, sameType) {
@@ -682,13 +702,15 @@
     var issues = prep.issues.slice();
     results.filter(function (r) { return r.group.dim === 'stratum'; }).forEach(function (r) {
       if (r.nPlot < POOLING.minPlots) issues.push({ level: 'warning', code: 'STRATUM_PLOT_SEDIKIT', row: null,
-        msg: 'Stratum "' + r.group.name + '" hanya ' + r.nPlot + ' plot. Indeks keanekaragaman dan INP-nya belum representatif (disarankan ≥ ' + POOLING.minPlots + ' plot per stratum, idealnya sampai kurva spesies–area melandai).' });
+        msg: lang === 'en'
+          ? 'Stratum "' + I18N.term(r.group.name, 'en') + '" has only ' + r.nPlot + (r.nPlot === 1 ? ' plot' : ' plots') + '. Its diversity indices and IVI are not yet representative (≥ ' + POOLING.minPlots + ' plots per stratum are recommended, ideally until the species–area curve levels off).'
+          : 'Stratum "' + r.group.name + '" hanya ' + r.nPlot + ' plot. Indeks keanekaragaman dan INP-nya belum representatif (disarankan ≥ ' + POOLING.minPlots + ' plot per stratum, idealnya sampai kurva spesies–area melandai).' });
     });
 
     var statusInfo = { libSize: Object.keys(library).length, fromData: speciesList.filter(function (x) { return /data/.test(x.statusSrc); }).length,
       fromLib: speciesList.filter(function (x) { return /pustaka/.test(x.statusSrc); }).length, known: speciesList.filter(function (x) { return x.inLibrary; }).length,
       dataCols: ['iucn', 'cites', 'p106'].filter(function (k) { return prep.headerMap && prep.headerMap.map[k] !== undefined; }) };
-    return { statusInfo: statusInfo, params: P, groups: groups, results: results, groupPairs: groupPairs, stratumPairs: stratumPairs, withinStratum: withinStratum, pooling: POOLING,
+    return { lang: lang, statusInfo: statusInfo, params: P, groups: groups, results: results, groupPairs: groupPairs, stratumPairs: stratumPairs, withinStratum: withinStratum, pooling: POOLING,
       plots: plots, plotMatrix: plotMatrix, bins: bins,
       speciesList: speciesList, lokasiList: lokasiList, stratumList: stratumList, totals: totals, issues: issues, records: recs, hasLokasi: true, spInfo: spInfo };
   }
@@ -696,9 +718,64 @@
   // ---------- Util ----------
   function uniq(a) { var s = {}, o = []; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
   function localeSort(a, b) { return String(a).localeCompare(String(b), 'id', { sensitivity: 'base' }); }
-  function fmt(x, d) {
+  function fmt(x, d, lang) {
     if (x == null || !isFinite(x)) return '–';
-    return Number(x).toLocaleString('id-ID', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d });
+    return Number(x).toLocaleString(LG(lang) === 'en' ? 'en-US' : 'id-ID', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d });
+  }
+
+  // dev-07: teks keputusan gabung/pisah untuk pasangan p hasil analyze (memakai p.similar, p.sameType, p.IS,
+  // p.primaryMH, p.primaryLevel, p.plotsA/B). analyze() memakainya dengan bahasa antarmuka; laporan/XLSX
+  // boleh memanggil ulang dengan bahasa lain. Mengembalikan { code, label, basis, reason }; code tetap.
+  function decisionText(p, lang) {
+    var en = LG(lang) === 'en', mh = p.primaryMH, minPlots = Math.min(p.plotsA, p.plotsB);
+    var similar = p.similar != null ? p.similar : (p.IS != null && p.IS >= POOLING.IS && mh != null && mh >= POOLING.MH);
+    var sameType = p.sameType;
+    var pct = function (v) { return v == null ? '–' : fmt(v, 0, lang) + '%'; };
+    if (en) {
+      var lvE = p.primaryLevel ? String(I18N.term(p.primaryLevel, 'en')).toLowerCase() : p.primaryLevel;
+      var evE = 'IS ' + pct(p.IS) + (mh != null ? ', Morisita-Horn at ' + lvE + ' level ' + fmt(mh, 2, lang) : ', Morisita-Horn could not be calculated (no growth level is present in both)');
+      if (!sameType) return { code: 'PISAH', label: 'Separate', basis: 'A priori stratification',
+        reason: similar
+          ? 'Different ecosystem types, so the IVI is still calculated separately even though the composition is similar (' + evE + '). Similarity this high is usually due to generalist species occurring in both types or to small samples.'
+          : 'Different ecosystem types with different species composition (' + evE + '). The data support calculating the IVI separately.' };
+      if (minPlots < POOLING.minPlots) return { code: 'KURANG', label: 'Insufficient data', basis: 'Sample size',
+        reason: 'One of the groups has only ' + minPlots + (minPlots === 1 ? ' plot' : ' plots') + ' (< ' + POOLING.minPlots + '). Similarity is not yet reliable, so calculate separately for now (' + evE + ').' };
+      if (similar) return { code: 'GABUNG', label: 'Can be pooled', basis: 'Similarity test',
+        reason: 'Same ecosystem type, with similar species occurrence and abundance patterns (' + evE + '). The IVI may be calculated once for both sites combined.' };
+      return { code: 'PISAH', label: 'Separate', basis: 'Similarity test',
+        reason: 'Same ecosystem type, but the species composition differs (' + evE + '; pooling thresholds IS ≥ ' + POOLING.IS + '% and Morisita-Horn ≥ ' + fmt(POOLING.MH, 1, lang) + '). Calculate the IVI per site.' };
+    }
+    var ev = 'IS ' + pct(p.IS) + (mh != null ? ', Morisita-Horn tingkat ' + p.primaryLevel + ' ' + fmt(mh, 2, lang) : ', Morisita-Horn tidak dapat dihitung (tidak ada tingkat yang terisi di keduanya)');
+    if (!sameType) return { code: 'PISAH', label: 'Pisahkan', basis: 'Stratifikasi a priori',
+      reason: similar
+        ? 'Tipe ekosistem berbeda, jadi INP tetap dihitung terpisah walau komposisinya mirip (' + ev + '). Kemiripan setinggi ini biasanya karena jenis generalis yang hadir di kedua tipe atau sampel yang kecil.'
+        : 'Tipe ekosistem berbeda dan komposisinya juga berbeda (' + ev + '). Data mendukung perhitungan INP terpisah.' };
+    if (minPlots < POOLING.minPlots) return { code: 'KURANG', label: 'Data belum cukup', basis: 'Ukuran sampel',
+      reason: 'Salah satu kelompok hanya punya ' + minPlots + ' plot (< ' + POOLING.minPlots + '). Kemiripan belum bisa diandalkan, jadi hitung terpisah dulu (' + ev + ').' };
+    if (similar) return { code: 'GABUNG', label: 'Boleh digabung', basis: 'Uji kemiripan',
+      reason: 'Tipe ekosistem sama, kehadiran jenis mirip dan pola kelimpahannya serupa (' + ev + '). INP boleh dihitung sekali untuk gabungan kedua lokasi.' };
+    return { code: 'PISAH', label: 'Pisahkan', basis: 'Uji kemiripan',
+      reason: 'Tipe ekosistem sama, tetapi komposisinya berbeda (' + ev + '; ambang gabung IS ≥ ' + POOLING.IS + '% dan Morisita-Horn ≥ ' + fmt(POOLING.MH, 1, lang) + '). Hitung INP per lokasi.' };
+  }
+
+  // dev-07: istilah kanonik mesin yang belum ada di glosarium i18n.js. Pakai E.term(s, lang) untuk tampilan
+  // (membungkus I18N.term + istilah tambahan di bawah + nama kelompok gabungan "Lokasi · Stratum").
+  var EXTRA_TERMS = {
+    'semua data': 'All data', '(tanpa family)': '(No family)', 'plot kosong': 'Empty plot',
+    'rendah - sedang': 'Low - moderate',
+    'pisahkan': 'Separate', 'boleh digabung': 'Can be pooled', 'data belum cukup': 'Insufficient data',
+    'stratifikasi a priori': 'A priori stratification', 'ukuran sampel': 'Sample size', 'uji kemiripan': 'Similarity test',
+    'pustaka': 'library', 'data+pustaka': 'data+library', 'mirip': 'similar', 'berbeda': 'different'
+  };
+  function term(s, lang) {
+    if (s == null || LG(lang) !== 'en') return s;
+    var str = String(s), src = str.trim(), k = src.toLowerCase();
+    if (EXTRA_TERMS[k]) {
+      var out = EXTRA_TERMS[k];
+      return src.charAt(0) === src.charAt(0).toLowerCase() ? out.charAt(0).toLowerCase() + out.slice(1) : out.charAt(0).toUpperCase() + out.slice(1);
+    }
+    if (str.indexOf(' · ') > 0) return str.split(' · ').map(function (x) { return term(x, lang); }).join(' · ');
+    return I18N.term(s, 'en');
   }
 
   // dev-03: kode Apendiks CITES dari teks bebas ("App.II", "Appendix I", "II") -> 'I' | 'II' | 'III' | ''
@@ -723,17 +800,19 @@
     };
   }
 
-  function run(text, params, library) {
+  function run(text, params, library, lang) {
     var parsed = parseCSV(text);
-    var prep = prepare(parsed, params);
+    var prep = prepare(parsed, params, lang);
     if (!prep.ok) return prep;
-    var res = analyze(prep, library);
+    var res = analyze(prep, library, lang);
     res.ok = true; res.delimiter = prep.delimiter; res.headerMap = prep.headerMap;
     return res;
   }
 
   return {
     LEVELS: LEVELS, LEVEL_USES_DR: LEVEL_USES_DR, DEFAULT_PARAMS: DEFAULT_PARAMS, PLOT_SHAPES: PLOT_SHAPES, PLOT_PRESETS: PLOT_PRESETS,
+    PLOT_SHAPES_EN: PLOT_SHAPES_EN, plotShape: plotShape, STRATUM_ALIAS_HELP_EN: STRATUM_ALIAS_HELP_EN, stratumAliasHelp: stratumAliasHelp,
+    decisionText: decisionText, term: term, EXTRA_TERMS: EXTRA_TERMS, I18N: I18N,
     plotArea: plotArea, plotDesc: plotDesc, levelCriteria: levelCriteria, checkParams: checkParams, normLevel: normLevel, levelOf: levelOf, REQUIRED: REQUIRED, OPTIONAL: OPTIONAL, ALIASES: ALIASES,
     citesApp: citesApp, findings: findings, normIUCN: normIUCN, normP106: normP106, normCites: normCites, normHeader: normHeader, uniq: uniq, STRATA: STRATA, STRATUM_ALIAS_HELP: STRATUM_ALIAS_HELP, normStratum: normStratum, stratumInfo: stratumInfo, morisitaHorn: morisitaHorn, POOLING: POOLING,
     parseCSV: parseCSV, mapHeaders: mapHeaders, prepare: prepare, analyze: analyze, run: run, mergeParams: mergeParams,

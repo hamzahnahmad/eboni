@@ -12,6 +12,8 @@ Dokumen ini dibuat otomatis dari `js/template.js` oleh `tools/build_kamus.js`. C
 6. Penanda yang tidak dikenal dibiarkan apa adanya dan dilaporkan di dialog **Laporan**.
 7. Saat membuka hasil di Word, pilih **Yes/Ya** bila Word bertanya soal memperbarui field, agar Daftar Isi/Tabel/Grafik terisi. Atau tekan Ctrl+A lalu F9.
 
+8. **Bahasa laporan** (Indonesia/English) dipilih di dialog **Laporan**. Penanda sama untuk kedua bahasa; nilai, tabel, grafik, narasi, dan keterangan tabel ditulis dalam bahasa yang dipilih (contoh nilai di bawah dalam bahasa Indonesia; dalam bahasa Inggris mis. `{{pola_struktur}}` = "does not follow a reverse-J pattern", `{{bentuk_plot}}` = "square nested plot", angka 1,234.56). Template bahasa Inggris bawaan (`EBONI_vegetation_report_template_EN.docx`) memakai label caption Table, Figure, Chart, dan Map. Bahasa dokumen Word (pemeriksa ejaan) ikut disesuaikan.
+
 Penulisan dengan spasi (`{{ H_komunitas }}`) juga dikenali. Penanda tidak peka huruf besar/kecil pada bagian jenis (`Tabel:` = `tabel:`), tetapi nama nilai harus persis seperti di bawah.
 
 ## 1. Penanda nilai
@@ -26,7 +28,7 @@ Penulisan dengan spasi (`{{ H_komunitas }}`) juga dikenali. Penanda tidak peka h
 | `{{tanggal}}` | Identitas | Tanggal laporan dibuat, mis. "29 Desember 2026". | 29 Desember 2026 |
 | `{{bulan_tahun}}` | Identitas | Bulan dan tahun, mis. "Desember 2026". | Desember 2026 |
 | `{{tahun}}` | Identitas | Tahun, mis. "2026". | 2026 |
-| `{{versi_eboni}}` | Identitas | Versi EBONI yang menghitung. | v0.0 dev-06 |
+| `{{versi_eboni}}` | Identitas | Versi EBONI yang menghitung. | v0.0 dev-07 |
 | `{{nama_file_data}}` | Identitas | Nama file CSV yang dianalisis. | contoh_dummy_plot_persegi.csv |
 | `{{cakupan}}` | Data | Cakupan laporan: "seluruh area survei" atau nama lokasi/stratum yang dipilih. | seluruh area survei |
 | `{{daftar_lokasi}}` | Data | Daftar lokasi dalam cakupan, dipisah koma. | Konsesi Contoh |

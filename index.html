@@ -62,16 +62,19 @@
       <div class="brand-tag"><b>E</b>very <b>B</b>ranch <b>O</b>f <b>N</b>ature, <b>I</b>ndexed</div>
     </div>
   </a>
-  <span class="badge">v0.0 dev-06</span>
+  <span class="badge">v0.0 dev-07</span>
   <div class="spacer"></div>
   <span id="fileLabel" class="file-status"></span>
+  <div class="lang-seg" id="langSeg" role="group" aria-label="Bahasa / Language" title="Bahasa / Language">
+    <button type="button" data-lang="id" aria-pressed="true" title="Bahasa Indonesia" lang="id">ID</button><button type="button" data-lang="en" aria-pressed="false" title="English" lang="en">EN</button>
+  </div>
   <button class="btn icon" id="btnTheme" type="button" aria-label="Ganti mode terang/gelap" title="Ganti mode terang/gelap">
     <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
     <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
   </button>
-  <button class="btn" id="btnReport" disabled title="Isi template laporan Word (.docx): cover, ringkasan eksekutif, daftar isi/tabel/grafik/peta, temuan spesies, INP, Shannon-Wiener, Pielou">Laporan</button>
-  <button class="btn" id="btnDocx" disabled title="Buat lampiran laporan (Word .docx): semua data, per lokasi, atau per stratum">Lampiran DOCX</button>
-  <button class="btn primary" id="btnXlsx" disabled title="Unduh hasil INP & seluruh analisis sebagai XLSX berumus"><span class="dot"></span>Unduh XLSX</button>
+  <button class="btn" id="btnReport" disabled title="Isi template laporan Word (.docx): cover, ringkasan eksekutif, daftar isi/tabel/grafik/peta, temuan spesies, INP, Shannon-Wiener, Pielou" data-en-title="Fill the Word report template (.docx): cover, executive summary, tables of contents/tables/charts/maps, species findings, IVI, Shannon-Wiener, Pielou" data-en="Report">Laporan</button>
+  <button class="btn" id="btnDocx" disabled title="Buat lampiran laporan (Word .docx): semua data, per lokasi, atau per stratum" data-en-title="Create a report appendix (Word .docx): all data, per site or per stratum" data-en="DOCX appendix">Lampiran DOCX</button>
+  <button class="btn primary" id="btnXlsx" disabled title="Unduh hasil INP & seluruh analisis sebagai XLSX berumus" data-en-title="Download the IVI results and all analyses as a formula-based XLSX" data-en='&lt;span class="dot"&gt;&lt;/span&gt;Download XLSX'><span class="dot"></span>Unduh XLSX</button>
 </header>
 
 <main>
@@ -79,58 +82,59 @@
   <section class="card" id="input">
     <div class="hero">
       <div>
-        <h1>Analisis ekologi hutan otomatis dari satu file CSV</h1>
-        <p class="lead">Unggah data inventarisasi. EBONI langsung menghitung <b>Indeks Nilai Penting (INP)</b> untuk semai, pancang, tiang, dan pohon, lalu
+        <h1 data-en="Automated forest ecology analysis from a single CSV file">Analisis ekologi hutan otomatis dari satu file CSV</h1>
+        <p class="lead" data-en="Upload your inventory data. EBONI immediately computes the &lt;b&gt;Importance Value Index (IVI)&lt;/b&gt; for seedlings, saplings, poles and trees, then &lt;b&gt;Shannon-Wiener (H')&lt;/b&gt;, &lt;b&gt;Margalef (Dmg)&lt;/b&gt; and &lt;b&gt;Pielou (E)&lt;/b&gt; per site and per stratum, and compares strata with the &lt;b&gt;Sørensen&lt;/b&gt; and &lt;b&gt;Morisita-Horn&lt;/b&gt; indices, complete with short narratives and an XLSX file in which every number can be traced.">Unggah data inventarisasi. EBONI langsung menghitung <b>Indeks Nilai Penting (INP)</b> untuk semai, pancang, tiang, dan pohon, lalu
           <b>Shannon-Wiener (H')</b>, <b>Margalef (Dmg)</b>, dan <b>Pielou (E)</b> per lokasi dan per stratum, lalu membandingkan stratum dengan <b>Sørensen</b> dan <b>Morisita-Horn</b>, lengkap dengan narasi singkat dan file XLSX yang setiap angkanya bisa ditelusuri.</p>
-        <div class="sub" style="margin-bottom:4px">Kolom <b>wajib</b>:</div>
-        <div class="chips"><span class="chip">plot_id</span><span class="chip">lokasi</span><span class="chip" title="Salah satu dari 7 stratum baku di bawah">stratum</span><span class="chip">nama_ilmiah</span><span class="chip" title="Header &quot;family&quot; juga diterima">famili</span><span class="chip">dbh_cm</span><span class="chip">height_m</span></div>
-        <div class="sub" style="margin-bottom:4px">Nilai kolom <b>stratum</b> (satu plot = satu stratum):</div>
-        <div class="chips strata"><span class="chip opt">Hutan Lahan Kering</span><span class="chip opt">Hutan Rawa</span><span class="chip opt">Hutan Mangrove</span><span class="chip opt">Semak/Belukar</span><span class="chip opt">Semak/Belukar Rawa</span><span class="chip opt">Perkebunan Campuran</span><span class="chip opt">Lahan Terbuka</span></div>
-        <div class="sub" style="margin-bottom:4px">Kolom <b>opsional</b>:</div>
-        <div class="chips"><span class="chip opt">nama_lokal</span><span class="chip opt" title="hidup / mati / kosong">status</span><span class="chip opt" title="Keterangan tutupan asli, mis. Hutan Rawa Sekunder">tutupan_lahan</span><span class="chip opt" title="semai / pancang / tiang / pohon. Hanya dipakai untuk pemeriksaan silang di QA/QC; tingkat tetap dihitung dari ambang DBH">tingkat</span><span class="chip opt" title="Kategori IUCN Red List: CR, EN, VU, NT, LC, DD (atau namanya, mis. Endangered/Genting)">iucn</span><span class="chip opt" title="Apendiks CITES: I, II, III (mis. App. II)">cites</span><span class="chip opt" title="Status P.106/2018: P/dilindungi atau NP/tidak">p106</span></div>
-        <p class="hint">Pemisah <code>,</code> atau <code>;</code>, desimal titik atau koma. Tingkat ditentukan dari DBH (semai &lt; 2 cm, pancang 2–&lt;10, tiang 10–&lt;20, pohon ≥ 20 cm; bisa diubah di Parameter). Semai tanpa DBH memakai tinggi &lt; 1,5 m. Baris "mati" otomatis dikeluarkan dari analisis.
+        <div class="sub" style="margin-bottom:4px" data-en="&lt;b&gt;Required&lt;/b&gt; columns:">Kolom <b>wajib</b>:</div>
+        <div class="chips"><span class="chip">plot_id</span><span class="chip" data-en-title="Site (lokasi)">lokasi</span><span class="chip" title="Salah satu dari 7 stratum baku di bawah" data-en-title="One of the 7 standard strata below">stratum</span><span class="chip" data-en-title="Scientific name">nama_ilmiah</span><span class="chip" title="Header &quot;family&quot; juga diterima" data-en-title="Family; the header &quot;family&quot; is also accepted">famili</span><span class="chip">dbh_cm</span><span class="chip">height_m</span></div>
+        <div class="sub" style="margin-bottom:4px" data-en="Values of the &lt;b&gt;stratum&lt;/b&gt; column (one plot = one stratum):">Nilai kolom <b>stratum</b> (satu plot = satu stratum):</div>
+        <div class="chips strata"><span class="chip opt" data-en-title="Dryland Forest">Hutan Lahan Kering</span><span class="chip opt" data-en-title="Swamp Forest">Hutan Rawa</span><span class="chip opt" data-en-title="Mangrove Forest">Hutan Mangrove</span><span class="chip opt" data-en-title="Shrubland">Semak/Belukar</span><span class="chip opt" data-en-title="Swamp Shrubland">Semak/Belukar Rawa</span><span class="chip opt" data-en-title="Mixed Plantation">Perkebunan Campuran</span><span class="chip opt" data-en-title="Open Land">Lahan Terbuka</span></div>
+        <div class="sub" style="margin-bottom:4px" data-en="&lt;b&gt;Optional&lt;/b&gt; columns:">Kolom <b>opsional</b>:</div>
+        <div class="chips"><span class="chip opt" data-en-title="Local name">nama_lokal</span><span class="chip opt" title="hidup / mati / kosong" data-en-title="hidup / mati / kosong (alive / dead / empty); alive/dead are also accepted">status</span><span class="chip opt" title="Keterangan tutupan asli, mis. Hutan Rawa Sekunder" data-en-title="Original land-cover description, e.g. Hutan Rawa Sekunder (secondary swamp forest)">tutupan_lahan</span><span class="chip opt" title="semai / pancang / tiang / pohon. Hanya dipakai untuk pemeriksaan silang di QA/QC; tingkat tetap dihitung dari ambang DBH" data-en-title="semai / pancang / tiang / pohon (seedling / sapling / pole / tree). Only used for cross-checking in QA/QC; the growth level is always derived from the DBH thresholds">tingkat</span><span class="chip opt" title="Kategori IUCN Red List: CR, EN, VU, NT, LC, DD (atau namanya, mis. Endangered/Genting)" data-en-title="IUCN Red List category: CR, EN, VU, NT, LC, DD (or its name, e.g. Endangered)">iucn</span><span class="chip opt" title="Apendiks CITES: I, II, III (mis. App. II)" data-en-title="CITES Appendix: I, II, III (e.g. App. II)">cites</span><span class="chip opt" title="Status P.106/2018: P/dilindungi atau NP/tidak" data-en-title="Regulation P.106/2018 status: P (protected) or NP (not protected)">p106</span></div>
+        <p class="hint" data-en="Separator &lt;code&gt;,&lt;/code&gt; or &lt;code&gt;;&lt;/code&gt;, decimal point or comma. The growth level is derived from DBH (seedling &amp;lt; 2 cm, sapling 2–&amp;lt;10, pole 10–&amp;lt;20, tree ≥ 20 cm; adjustable under Parameters). Seedlings without DBH use height &amp;lt; 1.5 m. Rows marked &quot;mati&quot;/&quot;dead&quot; are excluded from the analysis automatically.
+          Alternative column names are also recognised (e.g. &lt;code&gt;family&lt;/code&gt;, &lt;code&gt;scientific_name&lt;/code&gt;, &lt;code&gt;dbh&lt;/code&gt;, &lt;code&gt;tinggi_m&lt;/code&gt;). Other spellings of a stratum are standardised automatically (e.g. &quot;Hutan Rawa Sekunder&quot; → Hutan Rawa / Swamp Forest).">Pemisah <code>,</code> atau <code>;</code>, desimal titik atau koma. Tingkat ditentukan dari DBH (semai &lt; 2 cm, pancang 2–&lt;10, tiang 10–&lt;20, pohon ≥ 20 cm; bisa diubah di Parameter). Semai tanpa DBH memakai tinggi &lt; 1,5 m. Baris "mati" otomatis dikeluarkan dari analisis.
           Nama kolom alternatif juga dikenali (mis. <code>family</code>, <code>scientific_name</code>, <code>dbh</code>, <code>tinggi_m</code>). Penulisan stratum lain dibakukan otomatis (mis. "Hutan Rawa Sekunder" → Hutan Rawa).</p>
       </div>
       <div>
         <div class="drop" id="drop">
           <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="up-body" x="12" y="8" width="40" height="48" rx="6"/><path class="up-arrow" d="M32 44V22M24 30l8-8 8 8" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path class="up-line" d="M22 50h20" stroke-width="3" stroke-linecap="round"/></svg>
-          <div><b>Tarik &amp; lepas file CSV di sini</b><div class="hint">atau</div></div>
+          <div data-en="&lt;b&gt;Drag &amp;amp; drop a CSV file here&lt;/b&gt;&lt;div class=&quot;hint&quot;&gt;or&lt;/div&gt;"><b>Tarik &amp; lepas file CSV di sini</b><div class="hint">atau</div></div>
           <div class="row">
-            <button class="btn primary" id="btnPick"><span class="dot"></span>Pilih file CSV</button>
-            <button class="btn" id="btnSample">Coba data contoh</button>
+            <button class="btn primary" id="btnPick" data-en="&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;Choose CSV file"><span class="dot"></span>Pilih file CSV</button>
+            <button class="btn" id="btnSample" data-en="Try sample data">Coba data contoh</button>
           </div>
-          <button class="btn ghost" id="btnTemplate" style="font-size:12px;padding:5px 12px">Unduh template CSV</button>
+          <button class="btn ghost" id="btnTemplate" style="font-size:12px;padding:5px 12px" data-en="Download CSV template">Unduh template CSV</button>
           <input type="file" id="file" accept=".csv,.txt,text/csv" hidden>
           <div id="inputMsg"></div>
         </div>
         <div class="libbox" id="libBox">
-          <div><b>Pustaka status konservasi</b> <span class="hint">(IUCN, CITES, P.106/2018)</span></div>
+          <div><b data-en="Conservation status library">Pustaka status konservasi</b> <span class="hint">(IUCN, CITES, P.106/2018)</span></div>
           <div id="libState" class="hint"></div>
           <div class="row">
-            <button class="btn ghost sm" id="btnLibLoad" type="button">Muat CSV pustaka</button>
-            <button class="btn ghost sm" id="btnLibClear" type="button" hidden>Hapus pustaka saya</button>
-            <button class="btn ghost sm" id="btnLibFmt" type="button">Unduh format</button>
+            <button class="btn ghost sm" id="btnLibLoad" type="button" data-en="Load library CSV">Muat CSV pustaka</button>
+            <button class="btn ghost sm" id="btnLibClear" type="button" hidden data-en="Remove my library">Hapus pustaka saya</button>
+            <button class="btn ghost sm" id="btnLibFmt" type="button" data-en="Download format">Unduh format</button>
           </div>
           <input type="file" id="libFile" accept=".csv,.txt,text/csv" hidden>
         </div>
         <details class="params" id="paramBox">
-          <summary>Parameter plot bersarang &amp; ambang tingkat pertumbuhan <span class="prm-sum" id="prmSum"></span></summary>
+          <summary><span data-en="Nested plot parameters &amp;amp; growth-level thresholds">Parameter plot bersarang &amp; ambang tingkat pertumbuhan</span> <span class="prm-sum" id="prmSum"></span></summary>
           <div class="prm-sec">
-            <div class="prm-h"><span class="n">1</span>Bentuk plot di lapangan</div>
-            <div class="choice" role="radiogroup" aria-label="Bentuk plot">
+            <div class="prm-h"><span class="n">1</span><span data-en="Plot shape in the field">Bentuk plot di lapangan</span></div>
+            <div class="choice" role="radiogroup" aria-label="Bentuk plot" data-en-aria-label="Plot shape">
               <label class="opt"><input type="radio" name="plotShape" value="circle" checked>
                 <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="12"/><circle cx="20" cy="20" r="7"/><circle cx="20" cy="20" r="3"/></svg>
-                <span><b>Lingkaran</b><small>isi jari-jari r [m]</small></span></label>
+                <span data-en="&lt;b&gt;Circle&lt;/b&gt;&lt;small&gt;enter radius r [m]&lt;/small&gt;"><b>Lingkaran</b><small>isi jari-jari r [m]</small></span></label>
               <label class="opt"><input type="radio" name="plotShape" value="square">
                 <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36"/><rect x="2" y="2" width="20" height="20"/><rect x="2" y="2" width="10" height="10"/><rect x="2" y="2" width="4" height="4"/></svg>
-                <span><b>Persegi</b><small>isi panjang sisi s [m]</small></span></label>
+                <span data-en="&lt;b&gt;Square&lt;/b&gt;&lt;small&gt;enter side length s [m]&lt;/small&gt;"><b>Persegi</b><small>isi panjang sisi s [m]</small></span></label>
               <label class="opt"><input type="radio" name="plotShape" value="area">
                 <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="9" width="36" height="22"/><path d="M8 20h24M8 20l4-3M8 20l4 3M32 20l-4-3M32 20l-4 3"/></svg>
-                <span><b>Luas langsung</b><small>isi luas [m²], mis. persegi panjang</small></span></label>
+                <span data-en="&lt;b&gt;Direct area&lt;/b&gt;&lt;small&gt;enter area [m²], e.g. rectangular plots&lt;/small&gt;"><b>Luas langsung</b><small>isi luas [m²], mis. persegi panjang</small></span></label>
             </div>
           </div>
           <div class="prm-sec">
-            <div class="prm-h"><span class="n">2</span>Ukuran sub-plot per tingkat</div>
+            <div class="prm-h"><span class="n">2</span><span data-en="Sub-plot size per growth level">Ukuran sub-plot per tingkat</span></div>
             <div class="param-grid">
               <label><span id="lbl_Semai">Semai</span><input type="number" min="0" step="0.01" id="p_size_Semai"><small class="ar" id="ar_Semai"></small></label>
               <label><span id="lbl_Pancang">Pancang</span><input type="number" min="0" step="0.01" id="p_size_Pancang"><small class="ar" id="ar_Pancang"></small></label>
@@ -140,20 +144,20 @@
             <p class="hint" id="shapeHint"></p>
           </div>
           <div class="prm-sec">
-            <div class="prm-h"><span class="n">3</span>Ambang DBH tingkat pertumbuhan</div>
+            <div class="prm-h"><span class="n">3</span><span data-en="DBH thresholds for growth levels">Ambang DBH tingkat pertumbuhan</span></div>
             <div class="param-grid">
-              <label>DBH min. pancang [cm]<input type="number" min="0" step="0.1" id="p_pancangMinDbh" value="2"><small class="ar">di bawahnya = semai</small></label>
-              <label>DBH min. tiang [cm]<input type="number" min="0" step="0.1" id="p_tiangMinDbh" value="10"></label>
-              <label>DBH min. pohon [cm]<input type="number" min="0" step="0.1" id="p_pohonMinDbh" value="20"></label>
-              <label>Tinggi batas semai tanpa DBH [m]<input type="number" min="0" step="0.1" id="p_semaiMaxHeight" value="1.5"><small class="ar">bila DBH kosong</small></label>
+              <label><span class="tx" data-en="Min. sapling DBH [cm]">DBH min. pancang [cm]</span><input type="number" min="0" step="0.1" id="p_pancangMinDbh" value="2"><small class="ar" data-en="below this = seedling">di bawahnya = semai</small></label>
+              <label><span class="tx" data-en="Min. pole DBH [cm]">DBH min. tiang [cm]</span><input type="number" min="0" step="0.1" id="p_tiangMinDbh" value="10"></label>
+              <label><span class="tx" data-en="Min. tree DBH [cm]">DBH min. pohon [cm]</span><input type="number" min="0" step="0.1" id="p_pohonMinDbh" value="20"></label>
+              <label><span class="tx" data-en="Seedling height limit without DBH [m]">Tinggi batas semai tanpa DBH [m]</span><input type="number" min="0" step="0.1" id="p_semaiMaxHeight" value="1.5"><small class="ar" data-en="when DBH is blank">bila DBH kosong</small></label>
             </div>
             <div class="lv-ruler" id="lvRuler"></div>
           </div>
           <div id="paramMsg"></div>
           <div class="prm-actions">
-            <button class="btn" id="btnRecalc">Terapkan &amp; hitung ulang</button>
-            <button class="btn ghost" id="btnParamReset">Kembalikan default</button>
-            <span class="hint">Perubahan langsung dihitung ulang dan diingat browser ini.</span>
+            <button class="btn" id="btnRecalc" data-en="Apply &amp;amp; recompute">Terapkan &amp; hitung ulang</button>
+            <button class="btn ghost" id="btnParamReset" data-en="Restore defaults">Kembalikan default</button>
+            <span class="hint" data-en="Changes are recomputed immediately and remembered by this browser.">Perubahan langsung dihitung ulang dan diingat browser ini.</span>
           </div>
         </details>
       </div>
@@ -163,10 +167,10 @@
   <!-- ============ HASIL ============ -->
   <div id="results" class="hidden">
     <nav class="secnav" id="secnav">
-      <a href="#s-ringkasan">Ringkasan</a><a href="#s-inp">INP</a><a href="#s-div">Keanekaragaman</a><a href="#s-sor">Kesamaan Stratum</a>
-      <a href="#s-str">Struktur Tegakan</a><a href="#s-kon">Spesies &amp; Konservasi</a><a href="#s-qa">QA/QC</a><a href="#s-met">Metode</a>
+      <a href="#s-ringkasan" data-en="Summary">Ringkasan</a><a href="#s-inp" data-en="IVI">INP</a><a href="#s-div" data-en="Diversity">Keanekaragaman</a><a href="#s-sor" data-en="Stratum Similarity">Kesamaan Stratum</a>
+      <a href="#s-str" data-en="Stand Structure">Struktur Tegakan</a><a href="#s-kon" data-en="Species &amp;amp; Conservation">Spesies &amp; Konservasi</a><a href="#s-qa">QA/QC</a><a href="#s-met" data-en="Methods">Metode</a>
       <div class="spacer"></div>
-      <label class="group-pick" id="groupPickWrap">Kelompok:
+      <label class="group-pick" id="groupPickWrap"><span data-en="Group:">Kelompok:</span>
         <select id="groupPick"></select>
       </label>
     </nav>
@@ -182,87 +186,90 @@
   </div>
 </main>
 
-<footer>EBONI v0.0 dev-06 · Every Branch Of Nature, Indexed · Semua perhitungan berjalan lokal di browser; data tidak dikirim ke mana pun. · Kode sumber terbuka di bawah <a href="LICENSE">lisensi MIT</a> · <a href="template/KAMUS_PLACEHOLDER.md">Kamus penanda template</a></footer>
+<footer data-en="EBONI v0.0 dev-07 · Every Branch Of Nature, Indexed · All calculations run locally in your browser; no data is sent anywhere.">EBONI v0.0 dev-07 · Every Branch Of Nature, Indexed · Semua perhitungan berjalan lokal di browser; data tidak dikirim ke mana pun.</footer>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Penelusuran perhitungan"><header><div><div class="hint">Penelusuran perhitungan</div><h3 id="drTitle"></h3></div><button class="x" id="drClose" aria-label="Tutup">×</button></header><div class="body" id="drBody"></div></aside>
+<aside class="drawer" id="drawer" aria-label="Penelusuran perhitungan" data-en-aria-label="Calculation trace"><header><div><div class="hint" data-en="Calculation trace">Penelusuran perhitungan</div><h3 id="drTitle"></h3></div><button class="x" id="drClose" aria-label="Tutup" data-en-aria-label="Close">×</button></header><div class="body" id="drBody"></div></aside>
 <div id="tip"></div>
 <dialog id="tpDlg" class="dlg" aria-labelledby="tpTitle">
   <form id="tpForm" method="dialog">
-    <h3 id="tpTitle">Laporan dari template (DOCX)</h3>
-    <p class="hint">EBONI mengisi penanda <code>{{…}}</code> di template Word dengan angka, tabel, grafik, dan narasi hasil analisis. Cover, heading, caption, dan gaya tulisan mengikuti template. Daftar isi/tabel/gambar/grafik/peta diperbarui saat file dibuka di Word (pilih <b>Yes/Ya</b> bila Word bertanya soal memperbarui field).</p>
+    <h3 id="tpTitle" data-en="Report from template (DOCX)">Laporan dari template (DOCX)</h3>
+    <p class="hint" data-en="EBONI fills the &lt;code&gt;{{…}}&lt;/code&gt; placeholders in the Word template with the numbers, tables, charts and narratives from the analysis. The cover, headings, captions and text styles follow the template. The tables of contents, tables, figures, charts and maps are updated when the file is opened in Word (choose &lt;b&gt;Yes&lt;/b&gt; when Word asks about updating fields).">EBONI mengisi penanda <code>{{…}}</code> di template Word dengan angka, tabel, grafik, dan narasi hasil analisis. Cover, heading, caption, dan gaya tulisan mengikuti template. Daftar isi/tabel/gambar/grafik/peta diperbarui saat file dibuka di Word (pilih <b>Yes/Ya</b> bila Word bertanya soal memperbarui field).</p>
     <div class="dlg-grid">
       <fieldset><legend>Template</legend>
-        <label class="ck"><input type="radio" name="tpSrc" value="builtin" checked> Template bawaan EBONI</label>
-        <label class="ck"><input type="radio" name="tpSrc" value="user"> Template saya (.docx)</label>
+        <label class="fl"><span data-en="Report language">Bahasa laporan</span> <select id="tp_lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
+        <label class="ck"><input type="radio" name="tpSrc" value="builtin" checked> <span data-en="EBONI built-in template">Template bawaan EBONI</span></label>
+        <label class="ck"><input type="radio" name="tpSrc" value="user"> <span data-en="My template (.docx)">Template saya (.docx)</span></label>
         <input type="file" id="tpFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="tp-file">
         <div id="tpScan" class="hint tp-scan"></div>
         <div class="row tp-links">
-          <button type="button" class="btn ghost sm" id="tpDlTpl">Unduh template bawaan</button>
-          <button type="button" class="btn ghost sm" id="tpDlKamus">Unduh daftar penanda</button>
+          <button type="button" class="btn ghost sm" id="tpDlTpl" data-en="Download built-in template">Unduh template bawaan</button>
+          <button type="button" class="btn ghost sm" id="tpDlKamus" data-en="Download placeholder list">Unduh daftar penanda</button>
         </div>
       </fieldset>
-      <fieldset><legend>Cakupan &amp; isi</legend>
-        <label class="fl">Cakupan laporan <select id="tp_scope"></select></label>
-        <label class="fl">Baris tabel INP (bawaan) <select id="tp_topN"><option value="10">10 spesies teratas</option><option value="20">20 spesies teratas</option><option value="0">Semua spesies</option></select></label>
+      <fieldset><legend data-en="Scope &amp;amp; content">Cakupan &amp; isi</legend>
+        <label class="fl"><span data-en="Report scope">Cakupan laporan</span> <select id="tp_scope"></select></label>
+        <label class="fl"><span data-en="IVI table rows (built-in)">Baris tabel INP (bawaan)</span> <select id="tp_topN"><option value="10" data-en="Top 10 species">10 spesies teratas</option><option value="20" data-en="Top 20 species">20 spesies teratas</option><option value="0" data-en="All species">Semua spesies</option></select></label>
         <div id="tpUploads"></div>
       </fieldset>
-      <fieldset><legend>Identitas laporan</legend>
-        <label class="fl">Judul laporan <input type="text" id="tp_judul_laporan" value="Laporan Analisis Vegetasi"></label>
-        <label class="fl">Sub-judul <input type="text" id="tp_sub_judul" value=""></label>
-        <label class="fl">Nama proyek <input type="text" id="tp_nama_proyek" value=""></label>
-        <label class="fl">Penyusun <input type="text" id="tp_penyusun" value=""></label>
-        <label class="fl">Instansi <input type="text" id="tp_instansi" value=""></label>
+      <fieldset><legend data-en="Report details">Identitas laporan</legend>
+        <label class="fl"><span data-en="Report title">Judul laporan</span> <input type="text" id="tp_judul_laporan" value="Laporan Analisis Vegetasi"></label>
+        <label class="fl"><span data-en="Subtitle">Sub-judul</span> <input type="text" id="tp_sub_judul" value=""></label>
+        <label class="fl"><span data-en="Project name">Nama proyek</span> <input type="text" id="tp_nama_proyek" value=""></label>
+        <label class="fl"><span data-en="Author">Penyusun</span> <input type="text" id="tp_penyusun" value=""></label>
+        <label class="fl"><span data-en="Organisation">Instansi</span> <input type="text" id="tp_instansi" value=""></label>
       </fieldset>
     </div>
-    <div class="dlg-actions"><span id="tpMsg" class="err-text"></span><button type="button" class="btn ghost" id="tpCancel">Tutup</button><button type="submit" class="btn primary" id="tpGo"><span class="dot"></span>Buat laporan</button></div>
+    <div class="dlg-actions"><span id="tpMsg" class="err-text"></span><button type="button" class="btn ghost" id="tpCancel" data-en="Close">Tutup</button><button type="submit" class="btn primary" id="tpGo" data-en="&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;Create report"><span class="dot"></span>Buat laporan</button></div>
   </form>
 </dialog>
 <dialog id="dxDlg" class="dlg" aria-labelledby="dxTitle">
   <form id="dxForm" method="dialog">
-    <h3 id="dxTitle">Buat lampiran laporan (DOCX)</h3>
-    <p class="hint">Dokumen Word siap ditempel ke laporan forest inventory atau Project Description. Tabel memakai header hitam dan garis tepi; nomor tabel/gambar memakai awalan di bawah.</p>
+    <h3 id="dxTitle" data-en="Create report appendix (DOCX)">Buat lampiran laporan (DOCX)</h3>
+    <p class="hint" data-en="A Word document ready to paste into a forest inventory report or Project Description. Tables use a black header and borders; table/figure numbers use the prefix below.">Dokumen Word siap ditempel ke laporan forest inventory atau Project Description. Tabel memakai header hitam dan garis tepi; nomor tabel/gambar memakai awalan di bawah.</p>
     <div class="dlg-grid">
-      <fieldset><legend>Cakupan</legend>
-        <label class="ck"><input type="radio" name="dxScope" value="all"> Semua data (satu bagian)</label>
-        <label class="ck"><input type="radio" name="dxScope" value="lokasi"> Per lokasi</label>
-        <label class="ck"><input type="radio" name="dxScope" value="stratum"> Per stratum</label>
+      <fieldset><legend data-en="Scope">Cakupan</legend>
+        <label class="ck"><input type="radio" name="dxScope" value="all"> <span data-en="All data (one section)">Semua data (satu bagian)</span></label>
+        <label class="ck"><input type="radio" name="dxScope" value="lokasi"> <span data-en="Per site">Per lokasi</span></label>
+        <label class="ck"><input type="radio" name="dxScope" value="stratum"> <span data-en="Per stratum">Per stratum</span></label>
         <div id="dxUnits" class="dx-units"></div>
-        <label class="ck" id="dxIncAllRow"><input type="checkbox" id="dx_incAll"> Tambahkan bagian "Semua data" di awal</label>
+        <label class="ck" id="dxIncAllRow"><input type="checkbox" id="dx_incAll"> <span data-en="Add an &quot;All data&quot; section at the start">Tambahkan bagian "Semua data" di awal</span></label>
       </fieldset>
-      <fieldset><legend>Isi lampiran</legend>
-        <label class="ck"><input type="checkbox" name="dxSec" value="find" checked> Ringkasan temuan tumbuhan</label>
-        <label class="ck"><input type="checkbox" name="dxSec" value="idx" checked> Ringkasan indeks per tingkat</label>
-        <label class="ck"><input type="checkbox" name="dxSec" value="inp" checked> Tabel INP per tingkat</label>
-        <label class="ck"><input type="checkbox" name="dxSec" value="div" checked> Narasi keanekaragaman</label>
-        <label class="ck"><input type="checkbox" name="dxSec" value="str" checked> Struktur tegakan (N/ha)</label>
-        <label class="ck"><input type="checkbox" name="dxSec" value="rte" checked> Spesies berstatus konservasi</label>
-        <label class="ck"><input type="checkbox" name="dxSec" value="spp"> Daftar seluruh spesies</label>
-        <label class="ck"><input type="checkbox" name="dxSec" value="sim" checked> Kesamaan komunitas antar stratum</label>
-        <label class="ck"><input type="checkbox" name="dxSec" value="met" checked> Metode &amp; rujukan</label>
+      <fieldset><legend data-en="Appendix content">Isi lampiran</legend>
+        <label class="ck"><input type="checkbox" name="dxSec" value="find" checked> <span data-en="Plant findings summary">Ringkasan temuan tumbuhan</span></label>
+        <label class="ck"><input type="checkbox" name="dxSec" value="idx" checked> <span data-en="Index summary per growth level">Ringkasan indeks per tingkat</span></label>
+        <label class="ck"><input type="checkbox" name="dxSec" value="inp" checked> <span data-en="IVI tables per growth level">Tabel INP per tingkat</span></label>
+        <label class="ck"><input type="checkbox" name="dxSec" value="div" checked> <span data-en="Diversity narratives">Narasi keanekaragaman</span></label>
+        <label class="ck"><input type="checkbox" name="dxSec" value="str" checked> <span data-en="Stand structure (N/ha)">Struktur tegakan (N/ha)</span></label>
+        <label class="ck"><input type="checkbox" name="dxSec" value="rte" checked> <span data-en="Species with conservation status">Spesies berstatus konservasi</span></label>
+        <label class="ck"><input type="checkbox" name="dxSec" value="spp"> <span data-en="Full species list">Daftar seluruh spesies</span></label>
+        <label class="ck"><input type="checkbox" name="dxSec" value="sim" checked> <span data-en="Community similarity between strata">Kesamaan komunitas antar stratum</span></label>
+        <label class="ck"><input type="checkbox" name="dxSec" value="met" checked> <span data-en="Methods &amp;amp; references">Metode &amp; rujukan</span></label>
       </fieldset>
       <fieldset><legend>Format</legend>
-        <label class="fl">Judul dokumen <input type="text" id="dx_title" value="Lampiran Hasil Analisis Vegetasi"></label>
-        <label class="fl">Awalan nomor tabel/gambar <input type="text" id="dx_prefix" value="L-" maxlength="12" style="width:90px"> <span class="hint">mis. "Tabel L-3"</span></label>
-        <label class="fl">Baris tabel INP <select id="dx_topN"><option value="10">10 spesies teratas</option><option value="20">20 spesies teratas</option><option value="0">Semua spesies</option></select></label>
-        <label class="fl">Bahasa tabel temuan <select id="dx_lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
-        <label class="ck"><input type="checkbox" id="dx_charts" checked> Sertakan grafik</label>
-        <label class="ck"><input type="checkbox" id="dx_narr" checked> Sertakan narasi otomatis</label>
-        <label class="ck"><input type="checkbox" id="dx_landscape"> Halaman lanskap</label>
+        <label class="fl"><span data-en="Document title">Judul dokumen</span> <input type="text" id="dx_title" value="Lampiran Hasil Analisis Vegetasi"></label>
+        <label class="fl"><span data-en="Table/figure number prefix">Awalan nomor tabel/gambar</span> <input type="text" id="dx_prefix" value="L-" maxlength="12" style="width:90px"> <span class="hint" data-en="e.g. &quot;Table L-3&quot;">mis. "Tabel L-3"</span></label>
+        <label class="fl"><span data-en="IVI table rows">Baris tabel INP</span> <select id="dx_topN"><option value="10" data-en="Top 10 species">10 spesies teratas</option><option value="20" data-en="Top 20 species">20 spesies teratas</option><option value="0" data-en="All species">Semua spesies</option></select></label>
+        <label class="fl"><span data-en="Appendix language">Bahasa lampiran</span> <select id="dx_lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
+        <label class="ck"><input type="checkbox" id="dx_charts" checked> <span data-en="Include charts">Sertakan grafik</span></label>
+        <label class="ck"><input type="checkbox" id="dx_narr" checked> <span data-en="Include automatic narratives">Sertakan narasi otomatis</span></label>
+        <label class="ck"><input type="checkbox" id="dx_landscape"> <span data-en="Landscape pages">Halaman lanskap</span></label>
       </fieldset>
     </div>
-    <div class="dlg-actions"><span id="dxMsg" class="err-text"></span><button type="button" class="btn ghost" id="dxCancel">Batal</button><button type="submit" class="btn primary" id="dxGo"><span class="dot"></span>Buat DOCX</button></div>
+    <div class="dlg-actions"><span id="dxMsg" class="err-text"></span><button type="button" class="btn ghost" id="dxCancel" data-en="Cancel">Batal</button><button type="submit" class="btn primary" id="dxGo" data-en="&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;Create DOCX"><span class="dot"></span>Buat DOCX</button></div>
   </form>
 </dialog>
 
 <script src="vendor/exceljs.min.js"></script>
 <script src="data/sample_dummy_persegi.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/narrative.js"></script>
 <script src="js/charts.js"></script>
 <script src="vendor/docx.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="assets/template_laporan.js"></script>
+<script src="assets/template_laporan_en.js"></script>
 <script src="js/export.js"></script>
 <script src="js/report.js"></script>
 <script src="js/template.js"></script>

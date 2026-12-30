@@ -1,5 +1,5 @@
 /*!
- * EBONI — sync_template.js : menanam template laporan .docx terbaru ke aplikasi. v0.0 dev-06
+ * EBONI — sync_template.js : menanam template laporan .docx terbaru ke aplikasi. v0.0 dev-07
  *
  * Jalankan setiap kali template Word diedit (atau klik dua kali "perbarui_template.cmd"):
  *   node sync_template.js <template .docx> <folder EBONI_app> [url relatif template dari index.html]
@@ -9,6 +9,8 @@
  *   window.EBONI_TEMPLATE_DOCX = "<base64>"                    -> salinan tertanam (untuk file://)
  * Bila aplikasi dibuka lewat http(s) (GitHub Pages / server lokal), EBONI membaca file .docx di `url`
  * secara langsung, jadi template terbaru langsung terpakai; salinan tertanam hanya cadangan.
+ * dev-07: template berbahasa Inggris (nama file berakhiran _EN.docx, atau opts.lang = 'en') ditanam terpisah di
+ *   <EBONI_app>/assets/template_laporan_en.js  -> window.EBONI_TEMPLATE_INFO_EN / window.EBONI_TEMPLATE_DOCX_EN
  * Tanpa dependensi npm.
  */
 const fs = require('fs'), path = require('path');
@@ -18,11 +20,12 @@ function embed(docxBuf, appDir, opts) {
   if (!Buffer.isBuffer(docxBuf) || docxBuf.readUInt32LE(0) !== 0x04034b50) throw new Error('Bukan file .docx (zip) yang valid');
   if (docxBuf.indexOf('word/document.xml') < 0) throw new Error('File .docx tidak memuat word/document.xml');
   const file = opts.file || 'EBONI_template_laporan_vegetasi.docx';
+  const en = opts.lang ? opts.lang === 'en' : /_EN\.docx$/i.test(file), sfx = en ? '_EN' : '';
   const info = { file: file, url: opts.url == null ? '../template_laporan/' + file : opts.url, saved: (opts.mtime || new Date()).toISOString(), size: docxBuf.length };
-  const js = '/* EBONI v0.0 dev-06 — template laporan bawaan. Dibuat oleh tools/sync_template.js dari ' + file + '. Jangan diedit manual. */\n' +
-    'window.EBONI_TEMPLATE_INFO = ' + JSON.stringify(info) + ';\n' +
-    'window.EBONI_TEMPLATE_DOCX = "' + docxBuf.toString('base64') + '";\n';
-  const out = path.join(appDir, 'assets', 'template_laporan.js');
+  const js = '/* EBONI v0.0 dev-07 — template laporan bawaan. Dibuat oleh tools/sync_template.js dari ' + file + '. Jangan diedit manual. */\n' +
+    'window.EBONI_TEMPLATE_INFO' + sfx + ' = ' + JSON.stringify(info) + ';\n' +
+    'window.EBONI_TEMPLATE_DOCX' + sfx + ' = "' + docxBuf.toString('base64') + '";\n';
+  const out = path.join(appDir, 'assets', en ? 'template_laporan_en.js' : 'template_laporan.js');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, js);
   return { out: out, info: info };
